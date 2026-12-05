@@ -1,6 +1,7 @@
 from data.loader import bot
 from db import init_db
 
+import handlers.common
 import handlers.admin
 import handlers.user
 
