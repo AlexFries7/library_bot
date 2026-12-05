@@ -1,9 +1,11 @@
 from data.loader import bot
+from db import init_db
 
 import handlers.admin
 import handlers.user
 
 def main():
+    init_db()
     print('Бот запущен!')
     bot.infinity_polling()
 
