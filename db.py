@@ -63,3 +63,52 @@ def register_user(telegram_id, first_name, username):
     ''', (telegram_id, first_name, username))
     conn.commit()
     conn.close()
+
+
+def get_genres():
+    conn = get_connection()
+    genres = conn.execute('select id, name from genres order by name').fetchall()
+    conn.close()
+    return genres
+
+
+def get_genre(genre_id):
+    conn = get_connection()
+    genre = conn.execute('select id, name from genres where id = ?', (genre_id,)).fetchone()
+    conn.close()
+    return genre
+
+
+def genre_name_taken(name, exclude_id=None):
+    for genre in get_genres():
+        if genre['name'].casefold() == name.casefold() and genre['id'] != exclude_id:
+            return True
+    return False
+
+
+def add_genre(name):
+    conn = get_connection()
+    conn.execute('insert into genres (name) values (?)', (name,))
+    conn.commit()
+    conn.close()
+
+
+def rename_genre(genre_id, new_name):
+    conn = get_connection()
+    conn.execute('update genres set name = ? where id = ?', (new_name, genre_id))
+    conn.commit()
+    conn.close()
+
+
+def count_books_in_genre(genre_id):
+    conn = get_connection()
+    count = conn.execute('select count(*) from books where genre_id = ?', (genre_id,)).fetchone()[0]
+    conn.close()
+    return count
+
+
+def delete_genre(genre_id):
+    conn = get_connection()
+    conn.execute('delete from genres where id = ?', (genre_id,))
+    conn.commit()
+    conn.close()
