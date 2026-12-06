@@ -112,3 +112,42 @@ def delete_genre(genre_id):
     conn.execute('delete from genres where id = ?', (genre_id,))
     conn.commit()
     conn.close()
+
+
+def add_book(title, author, year, genre_id, copies, cover_file_id):
+    conn = get_connection()
+    cursor = conn.execute('''
+        insert into books (title, author, year, genre_id, total_copies, available_copies, cover_file_id)
+        values (?, ?, ?, ?, ?, ?, ?)
+    ''', (title, author, year, genre_id, copies, copies, cover_file_id))
+    conn.commit()
+    book_id = cursor.lastrowid
+    conn.close()
+    return book_id
+
+
+def get_book(book_id):
+    conn = get_connection()
+    book = conn.execute('''
+        select books.*, genres.name as genre_name
+        from books join genres on genres.id = books.genre_id
+        where books.id = ?
+    ''', (book_id,)).fetchone()
+    conn.close()
+    return book
+
+
+def count_books():
+    conn = get_connection()
+    count = conn.execute('select count(*) from books').fetchone()[0]
+    conn.close()
+    return count
+
+
+def get_books_page(limit, offset):
+    conn = get_connection()
+    books = conn.execute('''
+        select id, title, author from books order by title limit ? offset ?
+    ''', (limit, offset)).fetchall()
+    conn.close()
+    return books

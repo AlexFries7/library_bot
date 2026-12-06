@@ -24,3 +24,9 @@ def main_menu(user_id):
     if user_id in ADMIN_IDS:
         return admin_menu()
     return user_menu()
+
+
+MENU_BUTTONS = {'Жанры', 'Книги','Читатели','Поиск','Мои книги','Помощь'}
+
+def not_menu(message):
+    return message.text not in MENU_BUTTONS

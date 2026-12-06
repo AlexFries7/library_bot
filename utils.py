@@ -1,0 +1,59 @@
+from datetime import date
+from html import escape
+
+from data.loader import bot
+
+PAGE_SIZE = 5
+
+
+def check_text(text, max_len):
+    if text is None:
+        return None, 'Нужно отправить текст.'
+    value = text.strip()
+    if not value:
+        return None, 'Поле не может быть пустым.'
+    if not any(char.isalpha() for char in value):
+        return None, 'Текст должен содержать хотя бы одну букву.'
+    if value.startswith('/'):
+        return None, 'Текст не может начинаться с «/».'
+    if len(value) > max_len:
+        return None, f'Слишком длинно (максимум {max_len} символов).'
+    return value, None
+
+
+def check_int(text, min_value, max_value):
+    if text is None:
+        return None, 'Нужно отправить число.'
+    try:
+        number = int(text.strip())
+    except ValueError:
+        return None, 'Нужно целое число, например 12.'
+    if not min_value <= number <= max_value:
+        return None, f'Число должно быть от {min_value} до {max_value}.'
+    return number, None
+
+
+def current_year():
+    return date.today().year
+
+
+def pages_count(total):
+    return max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+
+
+def book_card_text(book):
+    return(
+        f'Название: <b>{escape(book["title"])}</b>\n'
+        f'Автор: {escape(book["author"])}\n'
+        f'Год: {book["year"]}\n'
+        f'Жанр: {escape(book["genre_name"])}\n'
+        f'Свободно: {book["available_copies"]} из {book["total_copies"]}'
+    )
+
+
+def send_book_card(chat_id, book, reply_markup=None):
+    text = book_card_text(book)
+    if book['cover_file_id']:
+        bot.send_photo(chat_id, book['cover_file_id'], caption=text, reply_markup=reply_markup)
+    else:
+        bot.send_message(chat_id, text, reply_markup=reply_markup)

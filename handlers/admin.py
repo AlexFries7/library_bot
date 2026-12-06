@@ -8,6 +8,7 @@ import db
 from data.loader import bot
 from data.states import GenreStates
 from keyboards.inline import admin_genres_kb, admin_genre_actions_kb
+from keyboards.reply import not_menu
 
 GENRE_MAX_LEN = 50
 
@@ -80,7 +81,7 @@ def admin_genre_add_start(call: CallbackQuery, state: StateContext):
     bot.send_message(call.message.chat.id, 'Введите название нового жанра.\nДля отмены - /cancel')
 
 
-@bot.message_handler(state=GenreStates.add_name, is_admin=True, content_types=content_type_media)
+@bot.message_handler(state=GenreStates.add_name, is_admin=True, func=not_menu, content_types=content_type_media)
 def admin_genre_add_finish(message: Message, state: StateContext):
     name, error = check_genre_name(message.text)
     if error:
@@ -112,7 +113,7 @@ def admin_genre_rename_start(call: CallbackQuery, state: StateContext):
     )
 
 
-@bot.message_handler(state=GenreStates.rename, is_admin=True, content_types=content_type_media)
+@bot.message_handler(state=GenreStates.rename, is_admin=True, func=not_menu, content_types=content_type_media)
 def admin_genre_rename_finish(message: Message, state: StateContext):
     with state.data() as data:
         genre_id = data.get('genre_id')

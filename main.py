@@ -3,6 +3,7 @@ from db import init_db
 
 import handlers.common
 import handlers.admin
+import handlers.admin_books
 import handlers.user
 
 def main():
