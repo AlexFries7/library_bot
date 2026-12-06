@@ -55,3 +55,51 @@ def skip_cover_kb():
     kb = InlineKeyboardMarkup()
     kb.row(InlineKeyboardButton('Пропустить', callback_data='book_skip_cover'))
     return kb
+
+
+def admin_book_actions_kb(book_id):
+    kb = InlineKeyboardMarkup()
+    kb.row(
+        InlineKeyboardButton('Изменить', callback_data=f'admin_book_edit:{book_id}'),
+        InlineKeyboardButton('Удалить', callback_data=f'admin_book_del:{book_id}')
+    )
+    return kb
+
+
+def admin_book_fields_kb(book_id):
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(
+        InlineKeyboardButton('Название', callback_data=f'admin_book_field:{book_id}:title'),
+        InlineKeyboardButton('Автор', callback_data=f'admin_book_field:{book_id}:author'),
+        InlineKeyboardButton('Год', callback_data=f'admin_book_field:{book_id}:year'),
+        InlineKeyboardButton('Количество', callback_data=f'admin_book_field:{book_id}:copies'),
+        InlineKeyboardButton('Жанр', callback_data=f'admin_book_field:{book_id}:genre'),
+        InlineKeyboardButton('Обложка', callback_data=f'admin_book_field:{book_id}:cover'),
+    )
+    kb.row(InlineKeyboardButton('Назад', callback_data=f'admin_book_back:{book_id}'))
+    return kb
+
+
+def admin_book_genres_kb(book_id, genres):
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(*[
+        InlineKeyboardButton(genre['name'], callback_data=f'admin_book_genre:{book_id}:{genre["id"]}')
+        for genre in genres
+    ])
+    kb.row(InlineKeyboardButton('Назад', callback_data=f'admin_book_edit:{book_id}'))
+    return kb
+
+
+def admin_book_delete_kb(book_id):
+    kb = InlineKeyboardMarkup()
+    kb.row(
+        InlineKeyboardButton('Да, удалить', callback_data=f'admin_book_del_yes:{book_id}'),
+        InlineKeyboardButton('Отмена', callback_data=f'admin_book_back:{book_id}'),
+    )
+    return kb
+
+
+def remove_cover_kb(book_id):
+    kb = InlineKeyboardMarkup()
+    kb.row(InlineKeyboardButton('Убрать обложку', callback_data=f'admin_book_nocover:{book_id}'))
+    return kb

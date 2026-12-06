@@ -151,3 +151,51 @@ def get_books_page(limit, offset):
     ''', (limit, offset)).fetchall()
     conn.close()
     return books
+
+
+UPDATE_BOOK_QUERIES = {
+    'title': 'update books set title = ? where id = ?',
+    'author': 'update books set author = ? where id = ?',
+    'year': 'update books set year = ? where id = ?',
+    'genre_id': 'update books set genre_id = ? where id = ?',
+    'cover_file_id': 'update books set cover_file_id = ? where id = ?',
+}
+
+
+def update_book_field(book_id, field, value):
+    conn = get_connection()
+    conn.execute(UPDATE_BOOK_QUERIES[field], (value, book_id))
+    conn.commit()
+    conn.close()
+
+
+def update_book_copies(book_id, new_total):
+    book = get_book(book_id)
+    on_hands = book['total_copies'] - book['available_copies']
+    if new_total < on_hands:
+        return False
+
+    conn = get_connection()
+    conn.execute(
+        'update books set total_copies = ?, available_copies = ? where id = ?',
+        (new_total, new_total - on_hands, book_id),
+    )
+    conn.commit()
+    conn.close()
+    return True
+
+
+def count_active_loans_for_book(book_id):
+    conn = get_connection()
+    count = conn.execute(
+        'select count(*) from loans where book_id = ? and returned_at is null',  (book_id,),
+    ).fetchone()[0]
+    conn.close()
+    return count
+
+
+def delete_book(book_id):
+    conn = get_connection()
+    conn.execute('delete from books where id = ?', (book_id,))
+    conn.commit()
+    conn.close()

@@ -13,3 +13,8 @@ class BookAddStates(StatesGroup):
     copies= State()
     genre = State()
     cover = State()
+
+
+class BookEditStates(StatesGroup):
+    value = State()
+    cover = State()
