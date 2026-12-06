@@ -199,3 +199,77 @@ def delete_book(book_id):
     conn.execute('delete from books where id = ?', (book_id,))
     conn.commit()
     conn.close()
+
+
+
+def get_genres_with_counts():
+    conn = get_connection()
+    genres = conn.execute('''
+        select genres.id, genres.name, count(books.id) as books_count
+        from genres
+        left join books on books.genre_id = genres.id
+        group by genres.id
+        order by genres.name
+    ''').fetchall()
+    conn.close()
+    return genres
+
+def get_genre_books_page(genre_id, limit, offset):
+    conn = get_connection()
+    books = conn.execute('''
+        select id, title, author
+        from books
+        where genre_id = ?
+        order by title
+        limit ? offset ?
+    ''', (genre_id, limit, offset)).fetchall()
+    conn.close()
+    return books
+
+def get_user_id(telegram_id):
+    conn = get_connection()
+    row = conn.execute('select id from users where telegram_id = ?', (telegram_id,)).fetchone()
+    conn.close()
+    return row['id'] if row else None
+
+def get_active_loan(user_id, book_id):
+    conn = get_connection()
+    loan = conn.execute('''
+        select * from loans
+        where user_id = ? and book_id = ? and returned_at is null
+    ''', (user_id, book_id)).fetchone()
+    conn.close()
+    return loan
+
+def count_user_loans(user_id):
+    conn = get_connection()
+    count = conn.execute(
+        'select count(*) from loans where user_id = ? and returned_at is null',
+        (user_id,),
+    ).fetchone()[0]
+    conn.close()
+    return count
+
+def take_book(user_id, book_id, taken_at, due_date):
+    conn = get_connection()
+    try:
+        cursor = conn.execute('''
+            update books set available_copies = available_copies - 1
+            where id = ? and available_copies > 0
+        ''', (book_id,))
+        if cursor.rowcount == 0:
+            return False
+
+        conn.execute('''
+            insert into loans (user_id, book_id, taken_at, due_date)
+            values (?, ?, ?, ?)
+        ''', (user_id, book_id, taken_at, due_date))
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+

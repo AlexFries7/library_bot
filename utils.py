@@ -1,9 +1,11 @@
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 
 from data.loader import bot
 
 PAGE_SIZE = 5
+LOAN_DAYS = 14
+MAX_BOOKS = 3
 
 
 def check_text(text, max_len):
@@ -57,3 +59,13 @@ def send_book_card(chat_id, book, reply_markup=None):
         bot.send_photo(chat_id, book['cover_file_id'], caption=text, reply_markup=reply_markup)
     else:
         bot.send_message(chat_id, text, reply_markup=reply_markup)
+
+
+def due_date_from_today():
+    return (date.today() + timedelta(days=LOAN_DAYS)).isoformat()
+
+def format_date(iso_date):
+    return date.fromisoformat(iso_date).strftime('%d.%m.%Y')
+
+def today_iso():
+    return date.today().isoformat()

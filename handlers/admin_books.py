@@ -239,7 +239,7 @@ def book_edit_back(call: CallbackQuery):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith('admin_book_field:'), is_admin=True)
 def book_edit_field(call: CallbackQuery, state: StateContext):
-    _, book_id, field = call.data.split(':')  # 'admin_book_field:7:year' -> ['admin_book_field', '7', 'year']
+    _, book_id, field = call.data.split(':')
     book_id = int(book_id)
     book = get_book_or_alert(call, book_id)
     if book is None:
@@ -256,7 +256,7 @@ def book_edit_field(call: CallbackQuery, state: StateContext):
     remove_buttons(call)
 
     if field == 'cover':
-        state.set(BookEditStates.cover)  # сначала set, потом add_data — иначе данным некуда записаться
+        state.set(BookEditStates.cover)
         state.add_data(book_id=book_id)
         if book['cover_file_id']:
             bot.send_message(chat_id, 'Пришлите новое фото обложки или уберите текущую.\nДля отмены — /cancel',
@@ -376,28 +376,31 @@ def book_delete_ask(call: CallbackQuery):
     bot.edit_message_reply_markup(call.message.chat.id, call.message.message_id,
                                   reply_markup=admin_book_delete_kb(book_id))
 
-    @bot.callback_query_handler(func=lambda call: call.data.startswith('admin_book_del_yes:'), is_admin=True)
-    def book_delete_confirm(call: CallbackQuery):
-        book_id = int(call.data.split(':')[1])
-        book = get_book_or_alert(call, book_id)
-        if book is None:
-            return
+@bot.callback_query_handler(func=lambda call: call.data.startswith('admin_book_del_yes:'), is_admin=True)
+def book_delete_confirm(call: CallbackQuery):
+    book_id = int(call.data.split(':')[1])
+    book = get_book_or_alert(call, book_id)
+    if book is None:
+        return
 
-        on_hands = db.count_active_loans_for_book(book_id)
-        if on_hands > 0:
-            bot.answer_callback_query(call.id, f'Нельзя удалить: {on_hands} экз. сейчас у читателей.',
-                                      show_alert=True)
-            bot.edit_message_reply_markup(call.message.chat.id, call.message.message_id,
-                                          reply_markup=admin_book_actions_kb(book_id))
-            return
+    on_hands = db.count_active_loans_for_book(book_id)
+    if on_hands > 0:
+        bot.answer_callback_query(call.id, f'Нельзя удалить: {on_hands} экз. сейчас у читателей.',
+                                  show_alert=True)
+        bot.edit_message_reply_markup(call.message.chat.id, call.message.message_id,
+                                      reply_markup=admin_book_actions_kb(book_id))
+        return
 
-        db.delete_book(book_id)
-        bot.answer_callback_query(call.id, 'Книга удалена')
-        try:
-            bot.delete_message(call.message.chat.id, call.message.message_id)  # убираем карточку из чата
-        except ApiTelegramException:
-            remove_buttons(call)  # старое сообщение Telegram удалить не даёт — просто убираем кнопки
-        bot.send_message(call.message.chat.id, f'Книга «{escape(book["title"])}» удалена.')
+    db.delete_book(book_id)
+    bot.answer_callback_query(call.id, 'Книга удалена')
+    try:
+        bot.delete_message(call.message.chat.id, call.message.message_id)
+    except ApiTelegramException:
+        remove_buttons(call)
+    bot.send_message(call.message.chat.id, f'Книга «{escape(book["title"])}» удалена.')
+
+
+    
 
 
 

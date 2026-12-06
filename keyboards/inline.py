@@ -103,3 +103,37 @@ def remove_cover_kb(book_id):
     kb = InlineKeyboardMarkup()
     kb.row(InlineKeyboardButton('Убрать обложку', callback_data=f'admin_book_nocover:{book_id}'))
     return kb
+
+
+def user_genres_kb(genres):
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(*[
+        InlineKeyboardButton(f'{genre["name"]} ({genre["books_count"]})',
+                             callback_data=f'user_genre:{genre["id"]}:0')
+        for genre in genres
+    ])
+    return kb
+
+def user_genre_books_kb(books, genre_id, page, pages):
+    kb = InlineKeyboardMarkup()
+    for book in books:
+        kb.row(InlineKeyboardButton(
+            f'{book["title"]} — {book["author"]}',
+            callback_data=f'user_book:{book["id"]}',
+        ))
+
+    nav = []
+    if page > 0:
+        nav.append(InlineKeyboardButton('Назад', callback_data=f'user_genre:{genre_id}:{page - 1}'))
+    if page < pages - 1:
+        nav.append(InlineKeyboardButton('Вперёд', callback_data=f'user_genre:{genre_id}:{page + 1}'))
+    if nav:
+        kb.row(*nav)
+
+    kb.row(InlineKeyboardButton('К жанрам', callback_data='user_genres'))
+    return kb
+
+def take_book_kb(book_id):
+    kb = InlineKeyboardMarkup()
+    kb.row(InlineKeyboardButton('Взять книгу', callback_data=f'take:{book_id}'))
+    return kb
