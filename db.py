@@ -343,3 +343,70 @@ def search_books(query):
     return books
 
 
+def get_users_with_loans():
+    conn = get_connection()
+    users = conn.execute('''
+        select users.id, users.telegram_id, users.first_name, users.username,
+               count(loans.id) as books_count
+        from users
+        left join loans on loans.user_id = users.id and loans.returned_at is null
+        group by users.id
+        order by users.first_name
+    ''').fetchall()
+    conn.close()
+    return users
+
+def get_active_loans():
+    conn = get_connection()
+    loans = conn.execute('''
+        select loans.id, loans.due_date, books.title, users.first_name, users.username
+        from loans
+        join books on books.id = loans.book_id
+        join users on users.id = loans.user_id
+        where loans.returned_at is null
+        order by loans.due_date
+    ''').fetchall()
+    conn.close()
+    return loans
+
+def get_loan_with_user(loan_id):
+    conn = get_connection()
+    loan = conn.execute('''
+        select loans.*, books.title, users.telegram_id, users.first_name
+        from loans
+        join books on books.id = loans.book_id
+        join users on users.id = loans.user_id
+        where loans.id = ?
+    ''', (loan_id,)).fetchone()
+    conn.close()
+    return loan
+
+def count_active_loans():
+    conn = get_connection()
+    count = conn.execute('select count(*) from loans where returned_at is null').fetchone()[0]
+    conn.close()
+    return count
+
+def count_overdue_loans(today):
+    conn = get_connection()
+    count = conn.execute(
+        'select count(*) from loans where returned_at is null and due_date < ?',
+        (today,),
+    ).fetchone()[0]
+    conn.close()
+    return count
+
+def get_top_books(limit):
+    conn = get_connection()
+    books = conn.execute('''
+        select books.title, books.author, count(loans.id) as times
+        from loans
+        join books on books.id = loans.book_id
+        group by books.id
+        order by times desc, books.title
+        limit ?
+    ''', (limit,)).fetchall()
+    conn.close()
+    return books
+
+

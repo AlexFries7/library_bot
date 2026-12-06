@@ -22,3 +22,8 @@ class BookEditStates(StatesGroup):
 
 class SearchStates(StatesGroup):
     query = State()
+
+
+class BroadcastStates(StatesGroup):
+    text = State()
+    confirm = State()

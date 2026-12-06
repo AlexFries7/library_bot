@@ -17,6 +17,9 @@ def admin_menu():
         KeyboardButton('Жанры'),
         KeyboardButton('Книги'),
         KeyboardButton('Читатели'),
+        KeyboardButton('Выдачи'),
+        KeyboardButton('Рассылка'),
+        KeyboardButton('Статистика'),
     )
     return kb
 
@@ -26,7 +29,7 @@ def main_menu(user_id):
     return user_menu()
 
 
-MENU_BUTTONS = {'Жанры', 'Книги','Читатели','Поиск','Мои книги','Помощь'}
+MENU_BUTTONS = {'Жанры', 'Книги', 'Читатели', 'Выдачи', 'Рассылка', 'Статистика', 'Поиск', 'Мои книги', 'Помощь'}
 
 def not_menu(message):
     return message.text not in MENU_BUTTONS

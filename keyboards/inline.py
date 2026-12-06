@@ -147,3 +147,22 @@ def my_book_kb(loan_id, can_extend):
         buttons.append(InlineKeyboardButton('Продлить на 7 дней', callback_data=f'extend:{loan_id}'))
     kb.row(*buttons)
     return kb
+
+
+def remind_kb(overdue_loans):
+    kb = InlineKeyboardMarkup()
+    for loan in overdue_loans:
+        title = loan['title'] if len(loan['title']) <= 25 else loan['title'][:24] + '…'
+        kb.row(InlineKeyboardButton(
+            f'Напомнить: {loan["first_name"]} — {title}',
+            callback_data=f'remind:{loan["id"]}',
+        ))
+    return kb
+
+def broadcast_confirm_kb():
+    kb = InlineKeyboardMarkup()
+    kb.row(
+        InlineKeyboardButton('Отправить', callback_data='broadcast_send'),
+        InlineKeyboardButton('Отмена', callback_data='broadcast_cancel'),
+    )
+    return kb
