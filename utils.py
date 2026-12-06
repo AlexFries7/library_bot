@@ -6,6 +6,7 @@ from data.loader import bot
 PAGE_SIZE = 5
 LOAN_DAYS = 14
 MAX_BOOKS = 3
+EXTEND_DAYS = 7
 
 
 def check_text(text, max_len):
@@ -69,3 +70,13 @@ def format_date(iso_date):
 
 def today_iso():
     return date.today().isoformat()
+
+
+def extended_due_date(iso_date):
+    return (date.fromisoformat(iso_date) + timedelta(days=EXTEND_DAYS)).isoformat()
+
+def is_overdue(iso_date):
+    return iso_date < today_iso()
+
+def days_overdue(iso_date):
+    return (date.today() - date.fromisoformat(iso_date)).days

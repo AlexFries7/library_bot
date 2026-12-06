@@ -2,9 +2,13 @@ import sqlite3
 
 DB_NAME = 'library.db'
 
+def py_lower(text):
+    return text.lower() if text else text
+
 def get_connection():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
+    conn.create_function('py_lower', 1, py_lower)
     conn.execute('pragma foreign_keys = on')
     return conn
 
@@ -271,5 +275,71 @@ def take_book(user_id, book_id, taken_at, due_date):
         return False
     finally:
         conn.close()
+
+
+
+def get_user_loans(user_id):
+    conn = get_connection()
+    loans = conn.execute('''
+        select loans.id, loans.due_date, loans.extended, books.title, books.author
+        from loans
+        join books on books.id = loans.book_id
+        where loans.user_id = ? and loans.returned_at is null
+        order by loans.due_date
+    ''', (user_id,)).fetchall()
+    conn.close()
+    return loans
+
+def get_loan(loan_id):
+    conn = get_connection()
+    loan = conn.execute('''
+        select loans.*, books.title, books.author
+        from loans
+        join books on books.id = loans.book_id
+        where loans.id = ?
+    ''', (loan_id,)).fetchone()
+    conn.close()
+    return loan
+
+def return_book(loan_id, returned_at):
+    conn = get_connection()
+    cursor = conn.execute(
+        'update loans set returned_at = ? where id = ? and returned_at is null',
+        (returned_at, loan_id),
+    )
+    if cursor.rowcount == 0:
+        conn.close()
+        return False
+
+    conn.execute('''
+        update books set available_copies = available_copies + 1
+        where id = (select book_id from loans where id = ?)
+    ''', (loan_id,))
+    conn.commit()
+    conn.close()
+    return True
+
+def extend_loan(loan_id, new_due_date):
+    conn = get_connection()
+    cursor = conn.execute('''
+        update loans set due_date = ?, extended = 1
+        where id = ? and extended = 0 and returned_at is null
+    ''', (new_due_date, loan_id))
+    conn.commit()
+    conn.close()
+    return cursor.rowcount == 1
+
+def search_books(query):
+    conn = get_connection()
+    books = conn.execute('''
+        select books.*, genres.name as genre_name
+        from books
+        join genres on genres.id = books.genre_id
+        where instr(py_lower(books.title), ?) > 0
+           or instr(py_lower(books.author), ?) > 0
+        order by books.title
+    ''', (query.lower(), query.lower())).fetchall()
+    conn.close()
+    return books
 
 

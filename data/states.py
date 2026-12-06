@@ -18,3 +18,7 @@ class BookAddStates(StatesGroup):
 class BookEditStates(StatesGroup):
     value = State()
     cover = State()
+
+
+class SearchStates(StatesGroup):
+    query = State()

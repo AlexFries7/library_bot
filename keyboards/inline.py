@@ -137,3 +137,13 @@ def take_book_kb(book_id):
     kb = InlineKeyboardMarkup()
     kb.row(InlineKeyboardButton('Взять книгу', callback_data=f'take:{book_id}'))
     return kb
+
+
+
+def my_book_kb(loan_id, can_extend):
+    kb = InlineKeyboardMarkup()
+    buttons = [InlineKeyboardButton('Вернуть', callback_data=f'return:{loan_id}')]
+    if can_extend:
+        buttons.append(InlineKeyboardButton('Продлить на 7 дней', callback_data=f'extend:{loan_id}'))
+    kb.row(*buttons)
+    return kb

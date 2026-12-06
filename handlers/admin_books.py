@@ -296,7 +296,7 @@ def book_edit_value(message: Message, state: StateContext):
         value, error = check_text(message.text, AUTHOR_MAX_LEN)
     elif field == 'year':
         value, error = check_int(message.text, MIN_YEAR, current_year())
-    else:  # copies
+    else:
         value, error = check_int(message.text, 1, MAX_COPIES)
 
     if error:
@@ -400,7 +400,7 @@ def book_delete_confirm(call: CallbackQuery):
     bot.send_message(call.message.chat.id, f'Книга «{escape(book["title"])}» удалена.')
 
 
-    
+
 
 
 
